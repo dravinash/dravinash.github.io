@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Avinash Kumar Singh</title>
+  <link>https://avinashkumarsingh.in/</link>
+  <atom:link href="https://avinashkumarsingh.in/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Trustworthy, sovereign AI, explained in plain language every week.</description>
+  <language>en</language>
+  <item>
+    <title>Your LLM knows SQL. It doesn’t know your business.</title>
+    <link>https://avinashkumarsingh.in/blog/ontology-text-to-sql.html</link>
+    <guid>https://avinashkumarsingh.in/blog/ontology-text-to-sql.html</guid>
+    <pubDate>Mon, 07 Dec 2026 09:00:00 +0530</pubDate>
+    <category>Monday Mechanics</category>
+    <description>Why text-to-SQL fails on meaning, how ontologies and knowledge graphs fix it, and who sells them in 2026.</description>
+  </item>
+  <item>
+    <title>The most dangerous SQL query is the one that runs without an error</title>
+    <link>https://avinashkumarsingh.in/blog/know-when-to-abstain.html</link>
+    <guid>https://avinashkumarsingh.in/blog/know-when-to-abstain.html</guid>
+    <pubDate>Sun, 06 Dec 2026 09:00:00 +0530</pubDate>
+    <category>Paper Drop</category>
+    <description>A text-to-SQL system that knows when to abstain, with a certified error budget.</description>
+  </item>
+  <item>
+    <title>Attention Please!</title>
+    <link>https://avinashkumarsingh.in/blog/attention-please.html</link>
+    <guid>https://avinashkumarsingh.in/blog/attention-please.html</guid>
+    <pubDate>Mon, 22 Jul 2024 09:00:00 +0530</pubDate>
+    <description>Queries, keys and values explained with a story, then built in TensorFlow.</description>
+  </item>
+  <item>
+    <title>1x1 Convolution</title>
+    <link>https://avinashkumarsingh.in/blog/one-by-one-convolution.html</link>
+    <guid>https://avinashkumarsingh.in/blog/one-by-one-convolution.html</guid>
+    <pubDate>Thu, 11 Jul 2024 09:00:00 +0530</pubDate>
+    <description>Why a pixel-sized filter cuts channels, parameters and cost.</description>
+  </item>
+</channel>
+</rss>

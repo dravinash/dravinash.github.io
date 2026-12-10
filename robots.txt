@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: http://avinashkumarsingh.in/sitemap/sitemap-index.xml
-Host: avinashkumarsingh.in
+Sitemap: https://avinashkumarsingh.in/sitemap.xml

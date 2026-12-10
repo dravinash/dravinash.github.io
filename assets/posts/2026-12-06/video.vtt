@@ -1,0 +1,193 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.172
+More than one in five SQL answers
+
+2
+00:00:02.172 --> 00:00:04.542
+from a strong open model were wrong.
+
+3
+00:00:04.542 --> 00:00:07.307
+The dangerous ones run perfectly, return a
+
+4
+00:00:07.307 --> 00:00:09.808
+clean table, and nobody gets an alert.
+
+5
+00:00:09.808 --> 00:00:12.621
+In our paper, we start from a simple fact.
+
+6
+00:00:12.621 --> 00:00:14.362
+A query is correct only if
+
+7
+00:00:14.362 --> 00:00:16.037
+it matches a gold answer.
+
+8
+00:00:16.037 --> 00:00:17.979
+In production, there is none.
+
+9
+00:00:17.979 --> 00:00:19.988
+So the system must decide when
+
+10
+00:00:19.988 --> 00:00:21.797
+to answer, and when to say:
+
+11
+00:00:21.797 --> 00:00:22.667
+I'm not sure.
+
+12
+00:00:22.667 --> 00:00:23.913
+So we split the job.
+
+13
+00:00:23.913 --> 00:00:25.907
+One model writes the query, runs
+
+14
+00:00:25.907 --> 00:00:27.964
+it, and rates its own confidence.
+
+15
+00:00:27.964 --> 00:00:31.453
+A different model, the critic, checks the actual result:
+
+16
+00:00:31.453 --> 00:00:33.634
+does it really answer the question?
+
+17
+00:00:33.634 --> 00:00:36.687
+It even rebuilds the question from the result, to
+
+18
+00:00:36.687 --> 00:00:39.304
+catch answers that are on topic but wrong.
+
+19
+00:00:39.304 --> 00:00:41.745
+A random forest fuses all these signals.
+
+20
+00:00:41.745 --> 00:00:44.064
+Then comes the part I care about most.
+
+21
+00:00:44.064 --> 00:00:46.871
+You pick an error budget, say fifteen percent.
+
+22
+00:00:46.871 --> 00:00:49.312
+A method called Learn then Test sets the
+
+23
+00:00:49.312 --> 00:00:52.851
+threshold so that, with ninety percent probability, errors
+
+24
+00:00:52.851 --> 00:00:55.353
+among answered queries stay under budget.
+
+25
+00:00:55.353 --> 00:00:57.921
+With a fifteen percent budget, the threshold
+
+26
+00:00:57.921 --> 00:01:00.373
+was certified on all ten resampled splits.
+
+27
+00:01:00.373 --> 00:01:03.467
+The system answered about half the queries, fifty-two
+
+28
+00:01:03.467 --> 00:01:06.444
+percent, with nine point one percent error, against
+
+29
+00:01:06.444 --> 00:01:09.246
+twenty-two point six percent without abstaining.
+
+30
+00:01:09.246 --> 00:01:11.118
+I lead a text-to-SQL platform.
+
+31
+00:01:11.118 --> 00:01:13.363
+In finance, a confident wrong number
+
+32
+00:01:13.363 --> 00:01:14.861
+is worse than no number.
+
+33
+00:01:14.861 --> 00:01:17.855
+Abstaining sends the hard questions to a person.
+
+34
+00:01:17.855 --> 00:01:19.976
+And it runs on open-weight models.
+
+35
+00:01:19.976 --> 00:01:23.282
+A version without token probabilities loses under two
+
+36
+00:01:23.282 --> 00:01:26.526
+points, which matters for sovereign, on-prem setups.
+
+37
+00:01:26.526 --> 00:01:27.186
+The catch:
+
+38
+00:01:27.186 --> 00:01:29.496
+the guarantee holds only while real
+
+39
+00:01:29.496 --> 00:01:32.004
+queries resemble the calibration data.
+
+40
+00:01:32.004 --> 00:01:35.041
+On the harder BIRD benchmark, the scores still
+
+41
+00:01:35.041 --> 00:01:37.945
+told right from wrong, but the threshold set
+
+42
+00:01:37.945 --> 00:01:40.387
+on Spider no longer kept its promise.
+
+43
+00:01:40.387 --> 00:01:42.961
+A new domain needs a fresh calibration.
+
+44
+00:01:42.961 --> 00:01:44.199
+So my question to you:
+
+45
+00:01:44.199 --> 00:01:46.619
+would you trust your data assistant more if
+
+46
+00:01:46.619 --> 00:01:48.533
+it knew when to say, I'm not sure,
+
+47
+00:01:48.533 --> 00:01:50.446
+and passed those questions to you?
+
+48
+00:01:50.446 --> 00:01:52.247
+Paper link in the first comment.
