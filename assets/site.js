@@ -36,6 +36,21 @@
     }
   }
 
+  // Song switcher on poetry pages: same data-src pattern, for an <audio> element.
+  const audio = document.querySelector('.song audio');
+  if (audio) {
+    const tabs = document.querySelectorAll('.song .tab');
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        for (const t of tabs) t.setAttribute('aria-pressed', String(t === tab));
+        const playing = !audio.paused;
+        audio.src = tab.dataset.src;
+        audio.load();
+        if (playing) audio.play().catch(() => {});
+      });
+    }
+  }
+
   const year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 }
