@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>Know When to Abstain · Avinash Kumar Singh</title>
-<meta name="description" content="The most dangerous SQL query is the one that runs without an error. Our new paper builds a text-to-SQL system that knows when to abstain.">
+<title>The most dangerous SQL query · Avinash Kumar Singh</title>
+<meta name="description" content="Our paper, explained: why the most dangerous SQL query is the one that runs without an error, and how a writer model, a checker model and a certified error budget let text-to-SQL say “I am not sure”.">
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=20261210">
+<link rel="stylesheet" href="../assets/site.css?v=20261212">
 </head>
 <body>
 
@@ -39,11 +39,116 @@
     <p class="meta mono">
       <span class="series">PAPER DROP · SUN</span>
       <time datetime="2026-12-06">6 DEC 2026</time>
-      <span>3 MIN READ · 1:56 VIDEO</span>
+      <span>9 MIN READ · 8:00 VIDEO</span>
     </p>
     <h1>The most dangerous SQL query is the one that runs without an error.</h1>
-    <p class="standfirst">It returns a clean table. It just answers a different question. In our new paper, we built a text-to-SQL system that knows when to abstain.</p>
+    <p class="standfirst">It returns a clean table. It just answers a different question. In our new paper, we built a text-to-SQL system that knows when to say “I am not sure”, and comes with a written promise on how often it can be wrong.</p>
   </header>
+
+  <div class="video-wrap">
+    <div class="video-embed">
+      <iframe src="https://www.youtube-nocookie.com/embed/NUr0eST2r1s" title="Know When to Abstain: Conformal Confidence Estimation for Text-to-SQL" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <p class="video-note mono">THE 8-MINUTE WALKTHROUGH · <a href="https://www.youtube.com/watch?v=NUr0eST2r1s">WATCH ON YOUTUBE</a> · SHORTER VERSIONS AT THE END</p>
+  </div>
+
+  <div class="narrow prose">
+    <h2>1. A query that runs is not a query that is right</h2>
+    <p>Text-to-SQL lets anyone ask a database a question in plain English. The model writes the SQL, the database runs it, and you get an answer. No waiting for an analyst.</p>
+    <p>Now ask it this:</p>
+    <blockquote>“Which three customers spent the most in 2025?”</blockquote>
+    <p>And imagine it writes this:</p>
+<pre><code>SELECT customer_id, COUNT(*) AS total
+FROM orders
+WHERE order_date &gt;= '2025-01-01'
+GROUP BY customer_id
+ORDER BY total DESC
+LIMIT 3;</code></pre>
+    <p>The query runs. It returns three customers and three numbers. It looks perfect. But it <em>counts orders</em> instead of adding up how much each customer spent, and it has no end date, so orders from 2026 are in the total too. The answer is correct for a different question.</p>
+    <p>This is the silent failure. There is no error message, no crash, no warning. The wrong number goes straight into a report or a slide, and nobody knows. A query that crashes is easy to catch. The dangerous ones are the queries that run.</p>
+    <p>In our experiments on the Spider benchmark<a class="cite" href="#ref-5">[5]</a>, when the system answered every question, <strong>22.6% of its answers were wrong</strong>.</p>
+
+    <h2>2. Why it is so hard to catch</h2>
+    <p>On a benchmark, checking is easy. Every question comes with a correct “gold” query written by a person. You run both queries and compare the results. If they match, the answer is right.</p>
+    <p>In a real company, there is no gold query. If someone had already written the right SQL, you would not need the model. So at the moment it matters, correctness is hidden. We can see that the query ran. We cannot see whether it answered the question.</p>
+    <p>Two popular tricks try to guess correctness anyway, and both have a blind spot.</p>
+    <ul>
+      <li><strong>Ask the model several times</strong> and trust the answer it gives most often<a class="cite" href="#ref-8">[8]</a>. This costs several calls, and a model that misreads the schema will often make the same mistake every time. Agreement is not correctness.</li>
+      <li><strong>Read the token probabilities</strong>, how sure the model was about each word it wrote<a class="cite" href="#ref-9">[9]</a><a class="cite" href="#ref-10">[10]</a>. These tell you how fluent the SQL is, not whether it means the right thing. A model can be very sure while writing a clean query for the wrong question.</li>
+    </ul>
+    <p>And even with a good score, most methods stop at “here is a confidence number”. They do not tell you where to draw the line, or what that line promises.</p>
+
+    <h2>3. Our idea: do not let the writer check its own work</h2>
+    <p>When I write a paper, I do not proofread my own draft and call it done. I give it to someone who did not write it. A fresh reader sees what is actually on the page, not what I meant to write. We built the system on the same idea. It has four steps and makes only two calls to language models.</p>
+    <ol>
+      <li><strong>The writer.</strong> One LLM reads the question and the database schema, writes the SQL and runs it. It also says how confident it is, judged by the weakest part of the query, not by whether the syntax is valid. If the query fails to run, we already know it is wrong.</li>
+      <li><strong>The checker.</strong> A <em>different</em> LLM receives the question, the schema, the query and the result. It never sees the writer’s confidence or reasoning. It checks the result against the question: the right columns and rows, the right filters, the right aggregation, ordering, grouping and dates, and whether anything is missing. It gives a verdict, and says how sure it is about that verdict.</li>
+      <li><strong>The reverse question.</strong> In the same call, the checker looks only at the result and asks: <em>which question does this table actually answer?</em> Then it compares that question with the one the user asked. In our example, the reverse question would be “which customers placed the most orders since January 2025?”. That is clearly not “who spent the most in 2025?”. This is how answers that are on topic but wrong get caught.</li>
+      <li><strong>The judge.</strong> On our own machine, with no extra calls, we add signals from the writer’s token probabilities and from the structure of the SQL, for example how sure the model was when it named tables and columns. A Random Forest combines all 41 signals into one number: the probability that this answer is correct.</li>
+    </ol>
+<pre><code>question ──► WRITER writes SQL, runs it, says how sure it is
+         ──► CHECKER (a different model) judges the result against the question
+             and asks: "which question does this result really answer?"
+         ──► JUDGE combines 41 signals into one probability
+         ──► above the certified threshold: answer
+             below it: "I am not sure", hand it to a person</code></pre>
+
+    <h2>4. From a confidence score to a written promise</h2>
+    <p>A score alone is not enough. Is 0.7 good? Should we answer at 0.6? This is the part of our paper I like the most.</p>
+    <p>Before deployment, you choose a <strong>risk budget</strong>. For example: <em>among the questions the system answers, at most 15% may be wrong</em>. You also choose how certain you want that promise to be, for example 90%.</p>
+    <p>We then take a calibration set: questions with gold queries that the judge has never been trained on. We try thresholds from strict to lenient and, with a statistical method called Learn then Test<a class="cite" href="#ref-2">[2]</a>, keep the most lenient threshold that the data can still certify. In simple words, the threshold comes with a proof, not a feeling. If the data cannot certify any threshold, the system does not pretend. It hands every question to a person.</p>
+    <p>Above the threshold, the system answers. Below it, the system says “I am not sure” and passes the question to a person.</p>
+    <p>A second tool works from the other side. A conformal p-value<a class="cite" href="#ref-3">[3]</a><a class="cite" href="#ref-4">[4]</a> puts a bound on how often the system holds back an answer that was actually correct.</p>
+
+    <h2>5. What we found</h2>
+    <div class="numbers">
+      <div><b class="was">22.6%</b><span>Error on Spider when the system answers every question</span></div>
+      <div><b class="now">9.1%</b><span>Error on the questions it chose to answer, with a 15% budget</span></div>
+      <div><b>10 / 10</b><span>Resampled splits where that 15% budget was certified</span></div>
+    </div>
+    <ul>
+      <li><strong>The promise held.</strong> Across all 194 certified runs, the error on answered questions never went above the chosen budget.</li>
+      <li><strong>Better ranking than the usual tricks.</strong> With the same writer model for every method, our system scored <strong>89.5</strong> AUARC, against <strong>81.2</strong> for the strongest method based on token probabilities and <strong>82.1</strong> for asking the model five times. AUARC measures how well a score puts right answers above wrong ones; higher is better.</li>
+      <li><strong>The gain comes from combining signals, not from more calls.</strong> The same two calls without the judge step scored 78.9.</li>
+      <li><strong>It does not depend on one special checker.</strong> Five different checker models gave similar results.</li>
+      <li><strong>It works without token probabilities.</strong> Many teams use models through APIs that do not share them. Using only the five signals that come from the two models, the system still scored 88.6, close to the full version. We emulated this setting; we have not yet tested closed APIs directly.</li>
+      <li><strong>The checker is useful on its own.</strong> On NL2SQL-BUGs<a class="cite" href="#ref-7">[7]</a>, a benchmark for spotting wrong SQL, our checker alone reached 77.4% accuracy, on par with the best results reported there, although the setups are not identical.</li>
+    </ul>
+
+    <h2>6. The fine print</h2>
+    <p>A promise is only useful if you know where it ends.</p>
+    <ul>
+      <li><strong>Same kind of questions.</strong> The guarantee holds while new questions look like the calibration questions. On BIRD<a class="cite" href="#ref-6">[6]</a>, a harder benchmark, the judge trained on Spider still separated right answers from wrong ones without any retraining, but the Spider threshold no longer kept its promise. New domain, new calibration set.</li>
+      <li><strong>The checker is also an LLM.</strong> Using a different model removes self-judgment, but a mistake that the checker also misreads can still slip through.</li>
+      <li><strong>Strict budgets need more data.</strong> With 636 calibration questions, a 10% budget often could not be certified. More checked examples make tighter promises possible.</li>
+      <li><strong>Cost.</strong> The full system makes two model calls one after the other, about 4.3 seconds per question in our setup.</li>
+      <li><strong>Scope.</strong> We tested SQLite benchmarks with open-weight models. Enterprise SQL dialects and much bigger schemas are the next step.</li>
+    </ul>
+
+    <h2>Why I think abstaining is a feature</h2>
+    <p>We often judge AI by how many questions it can answer. In a company, a wrong number in a board report costs far more than a question that waits an hour for an analyst. An answer you cannot trust is not really an answer.</p>
+    <p>For me, one of the most useful sentences an AI system can learn is “I am not sure”, as long as it comes with a clear promise about when it will say it.</p>
+
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <ul>
+        <li>A query that runs is not a query that is right. The dangerous errors are <strong>silent</strong>.</li>
+        <li>Separate the <strong>writer</strong> and the <strong>checker</strong>. A different model judges the result against the question.</li>
+        <li>Ask the <strong>reverse question</strong>: which question does this result actually answer?</li>
+        <li>No single signal is enough. <strong>Combine</strong> many weak ones.</li>
+        <li>Pick a <strong>risk budget</strong>, certify the threshold on held-out data, and <strong>recalibrate</strong> when your data changes.</li>
+      </ul>
+    </div>
+
+    <p class="question">Would you trust an AI more if it could say “I am not sure”?</p>
+
+    <div class="btns">
+      <a class="btn primary" href="https://arxiv.org/abs/2611.31190">Read the paper · arXiv 2611.31190</a>
+      <a class="btn ghost" href="https://www.youtube.com/watch?v=NUr0eST2r1s">Watch on YouTube</a>
+      <a class="btn ghost" href="https://www.linkedin.com/">Join the discussion on LinkedIn →</a>
+    </div>
+    <p class="small" style="margin-top:20px">Code: to be released on acceptance.</p>
+  </div>
 
   <div class="player-wrap">
     <div class="player">
@@ -52,7 +157,7 @@
         <track kind="captions" srclang="en" label="English" src="../assets/posts/2026-12-06/video.vtt">
       </video>
       <div>
-        <p class="mono">WATCH · TWO VERSIONS</p>
+        <p class="mono">SHORT ON TIME? · TWO SHORT VERSIONS</p>
         <h2>The 2-minute breakdown</h2>
         <p>Or the Siya &amp; Papa version: Siya asks, Papa explains, in the simplest words possible.</p>
         <div class="tabs" role="group" aria-label="Choose a video">
@@ -71,25 +176,20 @@
   </div>
 
   <div class="narrow prose">
-    <h2>How it works</h2>
-    <p>One LLM writes and runs the query. A different LLM checks the result against the question. A Random Forest fuses their signals, and a calibrated threshold decides: answer, or hand it to a person.</p>
+    <h2 id="references">References</h2>
+    <ol class="refs">
+      <li id="ref-1">Our paper: <em>Know When to Abstain: Conformal Confidence Estimation for Text-to-SQL</em>, 2026. <a href="https://arxiv.org/abs/2611.31190">arXiv:2611.31190</a></li>
+      <li id="ref-2">Angelopoulos, Bates, Candès, Jordan &amp; Lei, <em>Learn then Test: Calibrating Predictive Algorithms to Achieve Risk Control</em>, The Annals of Applied Statistics, 2025. <a href="https://arxiv.org/abs/2110.01052">arXiv:2110.01052</a></li>
+      <li id="ref-3">Angelopoulos &amp; Bates, <em>Conformal Prediction: A Gentle Introduction</em>, Foundations and Trends in Machine Learning, 2023. <a href="https://arxiv.org/abs/2107.07511">arXiv:2107.07511</a></li>
+      <li id="ref-4">Bates, Candès, Lei, Romano &amp; Sesia, <em>Testing for Outliers with Conformal p-values</em>, The Annals of Statistics, 2023.</li>
+      <li id="ref-5">Yu et al., <em>Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task</em>, EMNLP 2018. <a href="https://arxiv.org/abs/1809.08887">arXiv:1809.08887</a></li>
+      <li id="ref-6">Li et al., <em>Can LLM Already Serve as a Database Interface? A BIg Bench for Large-Scale Database Grounded Text-to-SQLs</em> (BIRD), NeurIPS 2023. <a href="https://arxiv.org/abs/2305.03111">arXiv:2305.03111</a></li>
+      <li id="ref-7">Liu, Shen, Li, Tang &amp; Luo, <em>NL2SQL-BUGs: A Benchmark for Detecting Semantic Errors in NL2SQL Translation</em>, KDD 2025.</li>
+      <li id="ref-8">Wang et al., <em>Self-Consistency Improves Chain of Thought Reasoning in Language Models</em>, ICLR 2023. <a href="https://arxiv.org/abs/2203.11171">arXiv:2203.11171</a></li>
+      <li id="ref-9">Entezari Maleki, Pourreza &amp; Rafiei, <em>Confidence Estimation for Text-to-SQL in Large Language Models</em>, AAAI 2026. <a href="https://arxiv.org/abs/2508.14056">arXiv:2508.14056</a></li>
+      <li id="ref-10">Ramachandran &amp; Sarawagi, <em>Text-to-SQL Calibration: No Need to Ask, Just Rescale Model Probabilities</em>, 2024. <a href="https://arxiv.org/abs/2411.16742">arXiv:2411.16742</a></li>
+    </ol>
 
-    <div class="numbers">
-      <div><b class="was">22.6%</b><span>Error when the system answers everything</span></div>
-      <div><b class="now">9.1%</b><span>Error on the queries it chose to answer</span></div>
-      <div><b>10 / 10</b><span>Resampled splits where the 15% error budget was certified on Spider</span></div>
-    </div>
-
-    <h2>The catch</h2>
-    <p>The guarantee holds only on data that looks like the calibration set. New domain, new calibration.</p>
-
-    <p class="question">Would you trust an AI more if it could say “I’m not sure”?</p>
-
-    <div class="btns">
-      <a class="btn primary" href="https://arxiv.org/abs/2611.31190">Read the paper · arXiv 2611.31190</a>
-      <a class="btn ghost" href="https://www.linkedin.com/">Join the discussion on LinkedIn →</a>
-    </div>
-    <p class="small" style="margin-top:20px">Code: to be released on acceptance.</p>
     <div class="tags mono">
       <a href="../index.html#writing">#ResponsibleAI</a>
       <a href="../index.html#writing">#SovereignAI</a>
@@ -122,6 +222,6 @@
   </div>
 </footer>
 
-<script src="../assets/site.js?v=20261210"></script>
+<script src="../assets/site.js?v=20261212"></script>
 </body>
 </html>

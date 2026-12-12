@@ -28,7 +28,7 @@
     <guid>https://avinashkumarsingh.in/blog/know-when-to-abstain.html</guid>
     <pubDate>Sun, 06 Dec 2026 09:00:00 +0530</pubDate>
     <category>Paper Drop</category>
-    <description>A text-to-SQL system that knows when to abstain, with a certified error budget.</description>
+    <description>Our paper, explained: a writer model, a checker model and a certified error budget that let text-to-SQL say “I am not sure”.</description>
   </item>
   <item>
     <title>Attention Please!</title>
