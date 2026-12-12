@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<title>Your LLM Knows SQL. It Doesn't Know Your Business. · Avinash Kumar Singh</title>
+<title>Your LLM Knows SQL. It Does Not Know Your Business. · Avinash Kumar Singh</title>
 <meta name="description" content="Text-to-SQL fails on meaning, not syntax. How ontologies and knowledge graphs close the gap, who sells them in 2026, and why the perfect knowledge graph is still hard.">
 <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=20261212">
+<link rel="stylesheet" href="../assets/site.css?v=20261213">
 </head>
 <body>
 
@@ -41,15 +41,15 @@
       <time datetime="2026-12-07">7 DEC 2026</time>
       <span>9 MIN READ</span>
     </p>
-    <h1>Your LLM knows SQL. It doesn’t know your business.</h1>
-    <p class="standfirst">Text-to-SQL fails on meaning, not syntax. Here’s how ontologies and knowledge graphs close the gap, who is selling them in 2026, and why the perfect knowledge graph is still hard to build.</p>
+    <h1>Your LLM knows SQL. It does not know your business.</h1>
+    <p class="standfirst">Text-to-SQL fails on meaning, not syntax. Here is how ontologies and knowledge graphs close the gap, who is selling them in 2026, and why the perfect knowledge graph is still hard to build.</p>
   </header>
 
   <div class="narrow prose">
     <p>Picture a brilliant new hire. Fluent in SQL. Has read every textbook. Day one, you ask:</p>
     <blockquote>“How many active customers did we have in Europe last quarter?”</blockquote>
     <p>Ten seconds later: a clean query, a confident number. Wrong.</p>
-    <p>They didn’t know that “active” means <em>paid in the last quarter</em>, that your quarters start in February, or that <code>status = 'A'</code> means “account not closed” and nothing more. Nobody told them. That’s the whole story of text-to-SQL in 2026, and this post is about the fix: <strong>give the model the company wiki.</strong> In data terms, that’s an ontology and a knowledge graph.</p>
+    <p>They did not know that “active” means <em>paid in the last quarter</em>, that your quarters start in February, or that <code>status = 'A'</code> means “account not closed” and nothing more. Nobody told them. That is the whole story of text-to-SQL in 2026, and this post is about the fix: <strong>give the model the company wiki.</strong> In data terms, that is an ontology and a knowledge graph.</p>
 
     <h2>1. Text-to-SQL in one breath</h2>
     <p>Text-to-SQL turns a question in plain English into a SQL query, runs it, and hands back the answer.</p>
@@ -64,7 +64,7 @@ GROUP BY product_name ORDER BY revenue DESC LIMIT 5;
    a table of 5 rows  →  answer</code></pre>
     <p>The dream: anyone in the company can ask the data a question without waiting three days for an analyst. Most modern systems follow the same loop: find the relevant tables (<strong>schema linking</strong>), write the SQL, run it, fix errors, answer.</p>
 
-    <h2>2. The bottleneck: SQL isn’t the hard part. Meaning is.</h2>
+    <h2>2. The bottleneck: SQL is not the hard part. Meaning is.</h2>
     <p>LLMs write <em>syntactically</em> good SQL. What they get wrong is <em>what the data means</em>. The numbers make this clear.</p>
     <figure>
       <img src="../assets/posts/2026-12-07/accuracy-gap.png" alt="Bar charts. Left: best execution accuracy is 83.4% on BIRD, 76.2% on Spider 2.0-Lite, 65.6% on Spider 2.0-DBT and 10.8% on BEAVER enterprise data; humans score 93.0% on BIRD. Right: on an insurance benchmark, GPT-4 scores 16.7% with the SQL schema only, 54.2% with a knowledge graph, and 72.6% with an ontology check and repair." width="1920" height="1080" loading="lazy">
@@ -74,7 +74,7 @@ GROUP BY product_name ORDER BY revenue DESC LIMIT 5;
     <p><strong>On public benchmarks, the best systems are good but not done.</strong></p>
     <ul>
       <li><strong>BIRD</strong>: 12,751 questions over 95 real databases<a class="cite" href="#ref-2">[2]</a>. The best system today scores <strong>83.4%</strong> on the hidden test set; humans score <strong>93.0%</strong><a class="cite" href="#ref-1">[1]</a>. Back in 2023, GPT-4 scored 54.9%<a class="cite" href="#ref-1">[1]</a>. Big progress, but roughly <strong>1 in 6 answers is still wrong</strong>.</li>
-      <li><strong>Spider 2.0</strong>: enterprise-style tasks on BigQuery, Snowflake and dbt projects, often with schemas of hundreds or thousands of columns<a class="cite" href="#ref-4">[4]</a>. When it launched, an o1-preview agent solved just <strong>17.1%</strong><a class="cite" href="#ref-4">[4]</a>. Today the best system on Spider 2.0-Lite reaches <strong>76.2%</strong>, and the best on Spider 2.0-DBT reaches <strong>65.6%</strong><a class="cite" href="#ref-3">[3]</a>. That’s <strong>1 in 4 to 1 in 3 wrong</strong>.</li>
+      <li><strong>Spider 2.0</strong>: enterprise-style tasks on BigQuery, Snowflake and dbt projects, often with schemas of hundreds or thousands of columns<a class="cite" href="#ref-4">[4]</a>. When it launched, an o1-preview agent solved just <strong>17.1%</strong><a class="cite" href="#ref-4">[4]</a>. Today the best system on Spider 2.0-Lite reaches <strong>76.2%</strong>, and the best on Spider 2.0-DBT reaches <strong>65.6%</strong><a class="cite" href="#ref-3">[3]</a>. That is <strong>1 in 4 to 1 in 3 wrong</strong>.</li>
     </ul>
     <p><strong>On real company data, it falls off a cliff.</strong></p>
     <ul>
@@ -86,7 +86,7 @@ GROUP BY product_name ORDER BY revenue DESC LIMIT 5;
       <li>A survey of LLM text-to-SQL work finds schema linking has the highest error share across studies, <strong>29–49%</strong><a class="cite" href="#ref-6">[6]</a>.</li>
     </ul>
     <p>Here is the catch that makes this dangerous: these mistakes rarely crash. The query runs. It returns a tidy table. It just answers a <em>different question</em>. (That was <a href="know-when-to-abstain.html">last Sunday’s Paper Drop</a>: the most dangerous query is the one that runs without an error.)</p>
-    <p>So the bottleneck isn’t the model’s SQL. It’s the gap between <strong>how the data is stored</strong> (<code>cust_tbl.stat_cd</code>) and <strong>how the business talks</strong> (“active customer”).</p>
+    <p>So the bottleneck is not the model’s SQL. It is the gap between <strong>how the data is stored</strong> (<code>cust_tbl.stat_cd</code>) and <strong>how the business talks</strong> (“active customer”).</p>
 
     <h2>3. The fix: give the model a map of meaning</h2>
     <p>Two words get thrown around. Here they are, without the jargon.</p>
@@ -97,7 +97,7 @@ GROUP BY product_name ORDER BY revenue DESC LIMIT 5;
       <li>An <strong>Active Customer</strong> <em>is</em> a Customer with at least one paid Order in the period.</li>
     </ul>
     <p><strong>Knowledge graph = the rulebook + the actual facts.</strong> “Germany is part of Europe.” “Customer 42 placed order 9001.” “<code>orders.payment_status</code> holds <code>PAID</code>, <code>PENDING</code>, <code>REFUNDED</code>.” “Revenue is <code>SUM(amount) WHERE payment_status = 'PAID'</code>.”</p>
-    <p>(You’ll also hear <strong>semantic layer</strong>. Think of it as the lightweight cousin: mostly metrics and dimensions, like “revenue” and “region”, without the full web of relationships and rules.)</p>
+    <p>(You will also hear <strong>semantic layer</strong>. Think of it as the lightweight cousin: mostly metrics and dimensions, like “revenue” and “region”, without the full web of relationships and rules.)</p>
     <p>For text-to-SQL, the knowledge graph sits between the question and the database:</p>
 <pre><code>Question ──► find the business concepts ("active customer", "Europe", "last quarter")
          ──► walk the graph: concept → tables, columns, join paths, filters, calendar
@@ -127,10 +127,10 @@ WHERE status = 'active'
   AND created_at &gt;= '2026-07-01';</code></pre>
     <p>Count the mistakes:</p>
     <ol>
-      <li><code>status</code> holds <code>'A'</code>/<code>'C'</code> codes, and <code>'A'</code> only means “not closed”. It isn’t what the business calls <em>active</em>.</li>
+      <li><code>status</code> holds <code>'A'</code>/<code>'C'</code> codes, and <code>'A'</code> only means “not closed”. It is not what the business calls <em>active</em>.</li>
       <li><code>'EU'</code> is not a country code. Europe lives in <code>countries.continent</code>, one join away.</li>
       <li>“Last quarter” was guessed as the calendar quarter. This company’s fiscal year starts on 1 February.</li>
-      <li><code>created_at</code> doesn’t even exist.</li>
+      <li><code>created_at</code> does not even exist.</li>
     </ol>
     <p>Mistake 4 throws an error, so the agent “fixes” it by dropping the date filter, and now the query <strong>runs</strong>. It returns <code>0</code> or some plausible number. Nobody notices.</p>
 
@@ -156,10 +156,10 @@ WHERE o.payment_status = 'PAID'
   AND k.continent      = 'Europe'
   AND o.order_date &gt;= '2026-08-01'
   AND o.order_date &lt;  '2026-11-01';</code></pre>
-    <p>The model didn’t get smarter. It got <em>told</em>. Every hard decision (what “active” means, where “Europe” lives, when the quarter starts, how to join) came from the graph, not from a guess.</p>
+    <p>The model did not get smarter. It got <em>told</em>. Every hard decision (what “active” means, where “Europe” lives, when the quarter starts, how to join) came from the graph, not from a guess.</p>
 
-    <h2>5. Who’s selling the map? The 2026 landscape</h2>
-    <p>2026 is the year every data platform discovered the word “ontology”. Here’s how the main options compare on two questions: <em>how much meaning can it hold?</em> and <em>can you take that meaning with you?</em></p>
+    <h2>5. Who is selling the map? The 2026 landscape</h2>
+    <p>2026 is the year every data platform discovered the word “ontology”. Here is how the main options compare on two questions: <em>how much meaning can it hold?</em> and <em>can you take that meaning with you?</em></p>
     <figure>
       <img src="../assets/posts/2026-12-07/landscape.png" alt="Scatter plot of ontology and semantic-layer options in Dec 2026. X axis: portability, from locked to one platform to reusable anywhere. Y axis: semantic depth, from metrics and glossary to entities, relations and rules. Managed platforms (Palantir, Microsoft Fabric IQ, AWS Context, Databricks Genie Ontology, Snowflake Business Ontology, Google Knowledge Catalog) sit on the left. Open specifications (OWL 2, SHACL, LinkML, Neo4j Ontology Graph Spec, Apache Ossie, Google OKF) and open-source builders (NVIDIA Auto Ontology, dbt Semantic Layer) sit on the right." width="1920" height="1230" loading="lazy">
       <figcaption>Positions are my judgement, not measurements.</figcaption>
@@ -190,20 +190,20 @@ WHERE o.payment_status = 'PAID'
     <p><strong>My read:</strong> the managed options get you to a demo fastest. The open specs are where your meaning stays <em>yours</em>. Most teams will end up with both: build the definitions in an open format, sync them into whatever platform runs the agent.</p>
 
     <h2>6. Why nobody has the perfect knowledge graph (yet)</h2>
-    <p>If ontologies help this much, why isn’t every company done? Because building the map is the hard part.</p>
+    <p>If ontologies help this much, why is not every company done? Because building the map is the hard part.</p>
     <ol>
-      <li><strong>Definitions are political.</strong> Finance, Sales and Marketing each have a “revenue”, and each is right for its own purpose. An ontology forces one owner per term. That’s a meeting, not a model.</li>
+      <li><strong>Definitions are political.</strong> Finance, Sales and Marketing each have a “revenue”, and each is right for its own purpose. An ontology forces one owner per term. That is a meeting, not a model.</li>
       <li><strong>The cold start is slow.</strong> Hand-modelling hundreds of tables takes months. Auto-drafting tools shrink this, but a draft still needs a human expert to approve every definition.</li>
-      <li><strong>It goes stale quietly.</strong> A new product line, a renamed column, a changed fiscal calendar. The graph doesn’t crash when it’s outdated. It just starts producing confident, wrong answers again.</li>
+      <li><strong>It goes stale quietly.</strong> A new product line, a renamed column, a changed fiscal calendar. The graph does not crash when it is outdated. It just starts producing confident, wrong answers again.</li>
       <li><strong>Logical ≠ physical.</strong> The ontology says “Customer”. The warehouse has four customer tables from three acquisitions with overlapping IDs. Mapping concepts to messy reality is where most of the effort goes.</li>
       <li><strong>Too big to fit, too small to help.</strong> Put the whole graph in the prompt and the model drowns; retrieve too little and it guesses again. Choosing the right sub-graph per question is its own retrieval problem.</li>
       <li><strong>Some questions stay ambiguous.</strong> “Best customers” by revenue, margin or loyalty? No ontology can decide what the <em>user</em> meant. The system has to ask, or abstain.</li>
-      <li><strong>No common yardstick.</strong> There’s no public benchmark for ontology quality in text-to-SQL, and vendors mostly report their own internal numbers. Build a golden set of your own questions before you believe anyone’s chart (including mine).</li>
-      <li><strong>Standards are still settling.</strong> OWL, SHACL, LinkML, Ossie, OKF, Neo4j’s spec, plus every platform’s own format. Pick the wrong one and you’re migrating meaning in two years.</li>
+      <li><strong>No common yardstick.</strong> There is no public benchmark for ontology quality in text-to-SQL, and vendors mostly report their own internal numbers. Build a golden set of your own questions before you believe anyone’s chart (including mine).</li>
+      <li><strong>Standards are still settling.</strong> OWL, SHACL, LinkML, Ossie, OKF, Neo4j’s spec, plus every platform’s own format. Pick the wrong one and you are migrating meaning in two years.</li>
     </ol>
 
     <h2>From the field</h2>
-    <p>In production text-to-SQL, most wrong answers I have debugged were not SQL bugs. They were <em>meaning</em> bugs: the right query for a slightly different question. And for sovereign and regulated deployments there’s a bonus: the ontology is a reviewable, versioned artifact. When an auditor asks “why did the agent count these customers?”, you can point at an approved definition with an owner, not at a prompt.</p>
+    <p>In production text-to-SQL, most wrong answers I have debugged were not SQL bugs. They were <em>meaning</em> bugs: the right query for a slightly different question. And for sovereign and regulated deployments there is a bonus: the ontology is a reviewable, versioned artifact. When an auditor asks “why did the agent count these customers?”, you can point at an approved definition with an owner, not at a prompt.</p>
 
     <h2>Cheat sheet</h2>
     <div class="cheat">
@@ -219,7 +219,7 @@ WHERE o.payment_status = 'PAID'
     <p class="question">Which business term has caused the most wrong answers in your data team? Mine is “active customer”.</p>
 
     <div class="btns">
-      <a class="btn ghost" href="https://www.linkedin.com/">Join the discussion on LinkedIn →</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/dr-avinash-kumar-singh-2a570a31/">Join the discussion on LinkedIn →</a>
     </div>
 
     <h2 id="references">References</h2>
@@ -274,12 +274,12 @@ WHERE o.payment_status = 'PAID'
     <span>© <span id="year">2026</span> Avinash Kumar Singh · avinashkumarsingh.in</span>
     <nav aria-label="Elsewhere">
       <a href="https://github.com/dravinash">GitHub</a>
-      <a href="https://www.linkedin.com/">LinkedIn</a>
+      <a href="https://www.linkedin.com/in/dr-avinash-kumar-singh-2a570a31/">LinkedIn</a>
       <a href="../feed.xml">RSS</a>
     </nav>
   </div>
 </footer>
 
-<script src="../assets/site.js?v=20261212"></script>
+<script src="../assets/site.js?v=20261213"></script>
 </body>
 </html>
